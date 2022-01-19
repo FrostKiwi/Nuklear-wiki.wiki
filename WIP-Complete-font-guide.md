@@ -20,17 +20,6 @@ If you want to try it out for yourself, download [Visual CPP build-tools](https:
 </details>
 
 The guide is written for all back ends, that make use of Nuklear's font management, like DirectX, OpenGL, OpenGL ES etc.
-
-## Table of contents
-* [The basics](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
-  * [Configuring the font](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
-  * [Managing different font styles](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
-* [Subsetting and packing font files](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
-  * [Subsetting with PyFt](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
-  * [Including the files in the binary](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
-  * [Compressing to save extra space](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
-* [Fixing font sharpness](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
-
 # The basics
 By default Nuklear bakes any TrueType (.ttf) or OpenType (.otf) font file using [stb_truetype.h](https://github.com/nothings/stb/blob/master/stb_truetype.h) and draws its widgets using the resulting font atlas if [`NK_INCLUDE_FONT_BAKING`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L103) is defined. If no font file is provided and [`NK_INCLUDE_DEFAULT_FONT`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L104) is defined, then a [base85 encoded version](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L584) of [ProggyClean.ttf](https://github.com/bluescan/proggyfonts) is baked instead.
 In it's default configuration, Nuklear provides *no other means* of handling fonts, although the avenue of interfacing to [another font handler is open](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L103). "`If you already have font handling or do not want to use this font handler you don't have to define it.`"
