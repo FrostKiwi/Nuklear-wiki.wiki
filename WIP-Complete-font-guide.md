@@ -62,7 +62,7 @@ The jack-hammer solution to font sharpness issues. This is [a feature of stb_tru
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/oversample_horizontal_only.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/oversample_horizontal_only.png)
 
-The price you pay for using this is GPU memory. Using oversampling exponentially increases memory usage and should thus only be used as a last resort. Oversampling is one of the easiest ways to blow past texture size limits when using non-western language like Chinese with large font sizes. Which brings us to...
+The price you pay for using this is GPU memory and bake times. Using oversampling exponentially increases memory usage and should thus only be used as a last resort. Oversampling is one of the easiest ways to blow past texture size limits when using non-western language like Chinese with large font sizes. Which brings us to...
 ## Texture size limits
 [8k Texture CJK](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/worst-case.png)
 
