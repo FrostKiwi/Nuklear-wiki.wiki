@@ -46,3 +46,20 @@ Download and install Python FontTools using pip.
 
 ## Font sharpness
 [does not use hinting](https://github.com/nothings/stb/blob/c0c982601f40183e74d84a61237e968dca08380e/stb_truetype.h#L23)
+
+### Pixel Snap
+Nuklear allows you to set [`struct nk_font_config.pixel_snap = true;`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3791).
+This [rounds the float `glyph->xadvance`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L385) to the nearest integer. `xadvance` is the amount that character's texture is horizontally incremented, when placed by Nuklear. This is a feature of *Nuklear* and doesn't change stb_truetype's baking process.  As such, the font atlas remains identical.
+xadvance values go from this: 
+```
+10.646959, 13.322636, 12.393581, 17.949324, 18.135136, 14.939189, 16.555744, 12.040541, 11.854730, 18.841217, 12.059122, 10.479730, 11.297297, 10.535473, 8.528716, 11.037162, 10.293919, 14.121622, 9.476352, 11.724662, 11.724662, 10.331081, 11.000000, 13.136825, 11.668919, 11.260136, 11.483109, 11.520270, 9.457770, 9.532095, 9.680743, 15.236486, 9.253379, 11.501689, 10.628379, 15.552365, 15.701014, 12.356419, 13.991554, 10.182432, 9.457770, 15.310811, 10.665541
+```
+to this:
+```
+11.000000, 13.000000, 12.000000, 18.000000, 18.000000, 15.000000, 17.000000, 12.000000, 12.000000, 19.000000, 12.000000, 10.000000, 11.000000, 11.000000, 9.000000, 11.000000, 10.000000, 14.000000, 9.000000, 12.000000, 12.000000, 10.000000, 11.000000, 13.000000, 12.000000, 11.000000, 11.000000, 12.000000, 9.000000, 10.00000, 10.00000, 15.000000, 9.000000, 12.000000, 11.000000, 16.000000, 16.000000, 12.000000, 14.000000, 10.000000, 9.000000, 15.000000, 11.000000
+```
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Pixelsnap_comparison.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Pixelsnap_comparison.gif)
+
+
+The pro of doing this, is that it improves sharpness by forcing all glyphs to be pixel aligned. Otherwise, when placing glyphs as defined by the subpixel positions of the font, then the GPU's bilinear filtering interpolates the pixel values and the sharpness decreases. The con of doing this, is that it changes the character spacing as defined by the font. This becomes less noticeable as the text size increases.
