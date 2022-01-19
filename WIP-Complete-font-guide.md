@@ -64,4 +64,4 @@ to this:
 
 The pro of doing this, is that it improves sharpness by forcing all glyphs to be pixel aligned. Otherwise, when placing glyphs as defined by the subpixel positions of the font, the GPU's bilinear filtering interpolates the pixel values and the sharpness decreases. The con of doing this, is that it changes the character spacing as defined by the font. This becomes less noticeable as the text size increases.
 
-As mentioned by the documentation, oversampling. (Contrary to the doc, technically only horizontal oversampling should be this disabled.)
+[As mentioned by the documentation](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3792), oversampling. (Contrary to the doc, technically only horizontal oversampling should be this disabled.)
