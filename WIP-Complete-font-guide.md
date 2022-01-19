@@ -55,11 +55,15 @@ As a side note: _Theoretically_ nothing stops you from saving the atlas as an im
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/fallback.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/fallback.png)
 
-However, if the question mark is not present, you will get a segfault. *Theoretically* there is a safeguard for this case, the [.notdef glyph](https://en.wikipedia.org/wiki/Unicode_input#Availability). As you can see, the icons didn't have a question mark baked and still were replaced by the tofu block. This is because the font has the .notdef character defined and subsequently baked.
+However, if the question mark is not present, you will get a segfault. *Theoretically* there is a safeguard for this case, the [.notdef glyph](https://en.wikipedia.org/wiki/Unicode_input#Availability), aka the famous tofu block. As you can see, the icons didn't have a question mark baked and still were replaced by the tofu block. This is because the font has the .notdef character defined and subsequently baked.
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef.png)
 
-However, stb_truetype doesn't always pick up on this. In the full Google Noto font, .notdef is present, but stb_truetype does not end up baking it. As such, you will get very frustrating to debug segmentation fault, if you have a missing character in a font without the question mark present.
+However, stb_truetype doesn't always pick up on this. In the full Google Noto font, .notdef is present, but stb_truetype does not end up baking it. 
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef_missing.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef_missing.png)
+
+As such, you will get a very frustrating to debug segmentation fault, if you have a missing character in a font without the question mark present. So make sure to bake ? which is code point 0x003F if you have a font where you don't intend to bake the ASCII range. If you have a font without the question mark or an icon-only font, then redefine [`struct nk_font_config.fallback_glyph`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3807) to another code point, that is present in your font. This caution may be overkill, but it definitely beats hard to debug segfaults down the line.
 
 
 [`nk_style_load_all_cursors(ctx, atlas->cursors);`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_style.c#L762)
