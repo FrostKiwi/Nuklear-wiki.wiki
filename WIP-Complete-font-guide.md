@@ -4,7 +4,7 @@ This guide talks about sharpness and provides screenshots and gifs to judge that
 
 All performance numbers and comparisons are best-case only. Compiled with -Ofast and LTO, on an AMD Ryzen 7 2700X turboing to 4.3 GHz during the font baking process. Performance numbers with -O0 are noticeably slower and embedded platforms are of course a magnitude slower.
 
-Finally, certain Nuklear back ends may use native, platform specific font rendering features. This guide ***does not apply*** in those cases.  This includes the Windows GDI and GDI+ back ends, though they shouldn't be used due to some issues.
+Finally, certain Nuklear back ends may use native, platform specific font rendering features. This guide ***does not apply*** in those cases.  This includes the Windows GDI and GDI+ back ends, though they shouldn't be used due to some issues as they are in this repo.
 
 <details><summary>Details and build instructions around the Windows only GDI implantations</summary>
 
