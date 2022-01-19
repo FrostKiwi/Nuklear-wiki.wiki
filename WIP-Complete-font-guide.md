@@ -45,7 +45,7 @@ stb_truetype.h [does not use hinting](https://github.com/nothings/stb/blob/c0c98
 Download and install Python FontTools using pip. 
 
 ## Font sharpness
-[does not use hinting](https://github.com/nothings/stb/blob/c0c982601f40183e74d84a61237e968dca08380e/stb_truetype.h#L23)
+stb_truetype causes blurriness to the text under certain circumstances. Thus Nuklear suffers from slightly blurry text in it's default configuration if you are unlucky, especially when compared to the sharp and pixel perfect default ProggyClean.ttf. This is in small part because [character hinting is not used](https://github.com/nothings/stb/blob/c0c982601f40183e74d84a61237e968dca08380e/stb_truetype.h#L23), but the main cause is some unknown interaction of certain font sizes with stb_truetypes algorithm. Blurry text issues have been reported multiple times in both repos over the years. Luckily this can be fixed, without switching font handlers. Choosing the correct font size is the single biggest factor in how sharp your font is perceived, without resorting to heavy oversampling.
 
 ### Pixel Snap
 Nuklear allows you to set [`struct nk_font_config.pixel_snap = true;`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3791).
@@ -62,4 +62,6 @@ to this:
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Pixelsnap_comparison.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Pixelsnap_comparison.gif)
 
 
-The pro of doing this, is that it improves sharpness by forcing all glyphs to be pixel aligned. Otherwise, when placing glyphs as defined by the subpixel positions of the font, then the GPU's bilinear filtering interpolates the pixel values and the sharpness decreases. The con of doing this, is that it changes the character spacing as defined by the font. This becomes less noticeable as the text size increases.
+The pro of doing this, is that it improves sharpness by forcing all glyphs to be pixel aligned. Otherwise, when placing glyphs as defined by the subpixel positions of the font, the GPU's bilinear filtering interpolates the pixel values and the sharpness decreases. The con of doing this, is that it changes the character spacing as defined by the font. This becomes less noticeable as the text size increases.
+
+As mentioned by the documentation, oversampling. (Contrary to the doc, technically only horizontal oversampling should be this disabled.)
