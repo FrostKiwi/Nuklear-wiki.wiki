@@ -3,8 +3,19 @@ The task of putting text on screen is deceptively simple. The devil is often in 
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/banner.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/banner.png)
 
-Before we get started: this guide talks about sharpness and provides screenshots and gifs to judge that. You should view these images ***unscaled, 1:1***, without the browser's image scaling, to properly judge the quality of text. Every image is clickable and opens up the image directly, so you can view it 1:1 in a new tab.
+**Before we get started:** This guide talks about sharpness and provides screenshots and gifs to judge that. You should view these images ***unscaled, 1:1***, without the browser's image scaling, to properly judge the quality of text. Every image is clickable and opens up the image directly, so you can view it 1:1 in a new tab.
 
+All performance numbers and comparisons are best-case only. Compiled with -Ofast and LTO, on an AMD Ryzen 7 2700X turboing to 4.3 GHz during the font baking process. Performance numbers with -O0 are *noticeably* slower and embedded platforms are of course a magnitude slower.
+
+Finally, certain Nuklear back ends may use native, platform specific font rendering features. This includes the Windows GDI and GDI+ back ends, though they aren't widely used due to some issues.
+
+<details><summary>Details and build instructions around the GDI implantations</summary>
+Which you can try by downloading https://visualstudio.microsoft.com/visual-cpp-build-tools/ and 
+</details>
+
+This guide ***does not apply*** in those cases. The guide is written for all backends, that make use of Nuklear's font management, like DirectX, OpenGL, OpenGL ES etc., 
+
+### Table of contents
 This guide will go through
 * [The basics](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
   * [Configuring the font](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
@@ -61,7 +72,6 @@ to this:
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Pixelsnap_comparison.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Pixelsnap_comparison.gif)
 
+The pro of doing this, is improved sharpness by forcing all glyphs to be pixel aligned. Otherwise, when placing glyphs as defined by the sub-pixel positions of the font, the GPU's bilinear filtering interpolates the pixel values and the sharpness decreases if a glyph has a particularly unlucky sub-pixel placement in a string. The sharpness improvement is especially visible in the "lis" of the world "English" and 語. Moreover this prevents small sampling artefacts in the case of no oversampling and non-pixel aligned glyphs. Eg. the "h" in "English" and "a" in "...and Japanese" appear to be cut off at the right side. The con of doing this, is that it changes the character spacing as defined by the font, visualized by the horizontal "jumping" you see in the gif.
 
-The pro of doing this, is that it improves sharpness by forcing all glyphs to be pixel aligned. Otherwise, when placing glyphs as defined by the subpixel positions of the font, the GPU's bilinear filtering interpolates the pixel values and the sharpness decreases. The con of doing this, is that it changes the character spacing as defined by the font. This becomes less noticeable as the text size increases.
-
-[As mentioned by the documentation](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3792), oversampling. (Contrary to the doc, technically only horizontal oversampling should be this disabled.)
+[As mentioned by the documentation](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3792), oversampling. (Contrary to the doc, technically only horizontal oversampling should be this disabled. Though mixing vertical oversampling and pixel snap is a use case I don't see the upside of.) If horizontal oversampling is enabled, then the GPU has actually something to sample against when doing bilinear interpolation, cutting down on the perceived sharpness loss and eliminating the cut-off artefact if no pixel snap is used. But you pay with 3x GPU memory cost. As already mentioned, [Nuklear's default font config](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L861) enables 3x horizontal oversampling, which seems to be a good sweet spot.
