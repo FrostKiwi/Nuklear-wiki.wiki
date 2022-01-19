@@ -32,7 +32,9 @@ As a side note: _Theoretically_ nothing stops you from saving the atlas as an im
 <details><summary>List of </summary>
 
 </details>
+
 [`nk_style_load_all_cursors(ctx, atlas->cursors);`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_style.c#L762)
+
 ## Subsetting, compressing, appending to the binary
 Font files, especially the ones covering the Chinese, Japanese and Korean Characters (commonly referred to as [CJK](https://en.wikipedia.org/wiki/CJK_characters)), like [Google's Noto in it's CJK variants](https://github.com/googlefonts/noto-cjk), quickly become large in size. 20mB font files are rather common if you don't limit yourself to western languages. This clashes with Nuklear's goal of lean, statically compiled nature and the ability to target embedded platforms.
 Here we have a couple of options to greatly reduce filesize of the font
