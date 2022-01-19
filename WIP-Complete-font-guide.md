@@ -49,6 +49,19 @@ As a side note: _Theoretically_ nothing stops you from saving the atlas as an im
 
 </details>
 
+### Always bake the question mark...
+...even if your font is for non-western languages only!
+[As defined in the source](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L876), the fallback character is the question mark. If the Unicode character is not present in the atlas, it will be replaced with the question mark.
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/fallback.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/fallback.png)
+
+However, if the question mark is not present, you will get a segfault. *Theoretically* there is a safeguard for this case, the [.notdef glyph](https://en.wikipedia.org/wiki/Unicode_input#Availability). As you can see, the icons didn't have a question mark baked and still were replaced by the tofu block. This is because the font has the .notdef character defined and subsequently baked.
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef.png)
+
+However, stb_truetype doesn't always pick up on this. In the full Google Noto font, .notdef is present, but stb_truetype does not end up baking it. As such, you will get very frustrating to debug segmentation fault, if you have a missing character in a font without the question mark present.
+
+
 [`nk_style_load_all_cursors(ctx, atlas->cursors);`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_style.c#L762)
 
 ## Oversampling
