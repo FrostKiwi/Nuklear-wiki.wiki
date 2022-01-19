@@ -1,21 +1,28 @@
 # Complete font guide
-The task of putting text on screen is deceptively simple. The devil is often in the detail.
-
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/banner.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/banner.png)
-
-**Before we get started:** This guide talks about sharpness and provides screenshots and gifs to judge that. You should view these images ***unscaled, 1:1***, without the browser's image scaling, to properly judge the quality of text. Every image is clickable and opens up the image directly, so you can view it 1:1 in a new tab.
+### Introduction
+This guide talks about sharpness and provides screenshots and gifs to judge that. You should view these images ***unscaled, 1:1***, without the browser's image scaling, to properly judge the quality of text. Every image is clickable and opens up the image directly, so you can view it 1:1 in a new tab.
 
 All performance numbers and comparisons are best-case only. Compiled with -Ofast and LTO, on an AMD Ryzen 7 2700X turboing to 4.3 GHz during the font baking process. Performance numbers with -O0 are noticeably slower and embedded platforms are of course a magnitude slower.
 
-Finally, certain Nuklear back ends may use native, platform specific font rendering features. This includes the Windows GDI and GDI+ back ends, though they aren't widely used due to some issues.
+Finally, certain Nuklear back ends may use native, platform specific font rendering features. This guide ***does not apply*** in those cases.  This includes the Windows GDI and GDI+ back ends, though they aren't widely used due to some issues.
 
-<details><summary>Details and build instructions around the GDI implantations</summary>
-Which you can try by downloading https://visualstudio.microsoft.com/visual-cpp-build-tools/ and 
+<details><summary>Details and build instructions around the Windows only GDI implantations</summary>
+
+The [demo folder](https://github.com/Immediate-Mode-UI/Nuklear/tree/master/demo) has GDI and GDI+ back ends. The upside of using GDI, is that Windows takes care of the rendering and also side steps edge cases, like [OpenGL over RDP being a possible issue](https://stackoverflow.com/questions/51705471/current-state-and-solutions-for-opengl-over-windows-remote). Most importantly this includes font rendering being taken care of by Windows' native rendering and pulling in features like [ClearType](https://docs.microsoft.com/en-us/typography/cleartype/). 
+
+Unfortunately the back ends are in an unusable state as they are. The GDI+ (gdip) implementation suffers from very slow performance, not managing even 30fps if the window is a bit larger and dropping to single digit fps when large nk_images are used, even though the GPU is properly utilized. The GDI implementation does not suffer from this, but in it's current state does not anti-aliasing of the drawn elements. Even conceptionally using GDI is probably a bad idea. Besides being Windows only, you get all the downsides of a non-native app, whilst not actually being a native app.
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/gdi_comparison.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/gdi_comparison.png)
+
+If you want to try it out for yourself, download [Visual CPP build-tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/). Click install, or Modify if already installed. Under "Individual components" install `MSVC v140 - VS 2015 C++ build tools (v14.00)`. Now double clicking `build.bat` will automatically build demo.exe.
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/build-tools.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/build-tools.png)
 </details>
 
-This guide ***does not apply*** in those cases. The guide is written for all backends, that make use of Nuklear's font management, like DirectX, OpenGL, OpenGL ES etc., 
+The guide is written for all back ends, that make use of Nuklear's font management, like DirectX, OpenGL, OpenGL ES etc.
 
-### Table of contents
+## Table of contents
 This guide will go through
 * [The basics](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
   * [Configuring the font](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
