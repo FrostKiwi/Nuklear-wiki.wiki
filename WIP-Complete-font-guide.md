@@ -52,7 +52,7 @@ However, stb_truetype doesn't always pick up on this. In the full Google Noto fo
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef_missing.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef_missing.png)
 
-As such, you will get a very frustrating to debug segmentation fault, if you have a missing character in a font without the question mark present. So make sure to bake ?, which is code point `0x003F`, when you don't intend on baking the ASCII range. If you have a font without the question mark or an icon-only font, then redefine [`struct nk_font_config.fallback_glyph`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3807) to another code point, that is present in your font. This caution may be overkill, but it definitely beats hard to debug segfaults down the line.
+As such, you will get a very frustrating to debug segmentation fault, if you have a missing character in a font without the question mark present. So make sure to bake ?, which is code point `0x003F`, when you don't intend on baking the ASCII range. If you have a font without the question mark or an icon-only font, then redefine [`struct nk_font_config.fallback_glyph`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3807) to another code point that is present in your font. This caution may be overkill, but it definitely beats hard to debug segfaults down the line.
 
 
 [`nk_style_load_all_cursors(ctx, atlas->cursors);`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_style.c#L762)
