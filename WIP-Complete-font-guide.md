@@ -2,7 +2,7 @@
 # Before we get started...
 This guide talks about sharpness and provides screenshots and gifs to judge that. You should view these images ***unscaled, 1:1***, without the browser's image scaling, to properly judge the quality of text. Every image is clickable and opens up the image directly, so you can view it 1:1 in a new tab.
 
-All performance numbers and comparisons are best-case only: on a modern workstation with compiler optimizations turned to the max. Namely -Ofast and LTO, on an AMD Ryzen 7 2700X turboing to 4.3 GHz during the font baking process. Performance numbers with -O0 are noticeably slower and embedded platforms are of course a magnitude slower.
+All performance numbers and comparisons are best-case only: on a modern workstation with compiler optimizations turned to the max. Namely -Ofast and LTO, on an AMD Ryzen 7 2700X turboing to 4.3 GHz during the font baking process. Performance numbers with -O0 are noticeably slower and embedded platforms are of course a magnitude slower again.
 
 Finally, certain Nuklear back ends may use native, platform specific font rendering features. This guide ***does not apply*** in those cases.  This includes the Windows GDI and GDI+ back ends, though they shouldn't be used due to some issues as they are in this repo.
 
