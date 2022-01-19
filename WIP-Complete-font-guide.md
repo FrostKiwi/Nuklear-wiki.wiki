@@ -1,6 +1,5 @@
-# Complete font guide
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/banner.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/banner.png)
-### Introduction
+# Introduction
 This guide talks about sharpness and provides screenshots and gifs to judge that. You should view these images ***unscaled, 1:1***, without the browser's image scaling, to properly judge the quality of text. Every image is clickable and opens up the image directly, so you can view it 1:1 in a new tab.
 
 All performance numbers and comparisons are best-case only. Compiled with -Ofast and LTO, on an AMD Ryzen 7 2700X turboing to 4.3 GHz during the font baking process. Performance numbers with -O0 are noticeably slower and embedded platforms are of course a magnitude slower.
@@ -11,7 +10,7 @@ Finally, certain Nuklear back ends may use native, platform specific font render
 
 The [demo folder](https://github.com/Immediate-Mode-UI/Nuklear/tree/master/demo) has GDI and GDI+ back ends. The upside of using GDI, is that Windows takes care of the rendering and also side steps edge cases, like [OpenGL over RDP being a possible issue](https://stackoverflow.com/questions/51705471/current-state-and-solutions-for-opengl-over-windows-remote). Most importantly this includes font rendering being taken care of by Windows' native rendering and pulling in features like [ClearType](https://docs.microsoft.com/en-us/typography/cleartype/). 
 
-Unfortunately the back ends are in an unusable state as they are. The GDI+ (gdip) implementation suffers from very slow performance, not managing even 30fps if the window is a bit larger and dropping to single digit fps when large nk_images are used, even though the GPU is properly utilized. The GDI implementation does not suffer from this, but in it's current state does not anti-aliasing of the drawn elements. Even conceptionally using GDI is probably a bad idea. Besides being Windows only, you get all the downsides of a non-native app, whilst not actually being a native app.
+Unfortunately these back ends are in an unusable state as they are. The GDI+ (gdip) implementation suffers from very slow performance, not managing even 30fps if the window is a bit larger and dropping to single digit fps when large nk_images are used, even though the GPU is properly utilized. The GDI implementation does not suffer from this, but in it's current state does not apply anti-aliasing of the drawn elements. Even conceptionally using GDI is probably a bad idea. Besides being Windows only, you get all the downsides of a non-native app, whilst not actually being a native app.
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/gdi_comparison.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/gdi_comparison.png)
 
@@ -23,7 +22,6 @@ If you want to try it out for yourself, download [Visual CPP build-tools](https:
 The guide is written for all back ends, that make use of Nuklear's font management, like DirectX, OpenGL, OpenGL ES etc.
 
 ## Table of contents
-This guide will go through
 * [The basics](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
   * [Configuring the font](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
   * [Managing different font styles](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
@@ -33,7 +31,7 @@ This guide will go through
   * [Compressing to save extra space](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
 * [Fixing font sharpness](https://github.com/Immediate-Mode-UI/Nuklear/wiki/_new#packing-fonts-using-pyfts-subset-command)
 
-## The basics
+# The basics
 By default Nuklear bakes any TrueType (.ttf) or OpenType (.otf) font file using [stb_truetype.h](https://github.com/nothings/stb/blob/master/stb_truetype.h) and draws its widgets using the resulting font atlas if [`NK_INCLUDE_FONT_BAKING`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L103) is defined. If no font file is provided and [`NK_INCLUDE_DEFAULT_FONT`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L104) is defined, then a [base85 encoded version](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L584) of [ProggyClean.ttf](https://github.com/bluescan/proggyfonts) is baked instead.
 In it's default configuration, Nuklear provides *no other means* of handling fonts, although the avenue of interfacing to [another font handler is open](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L103). "`If you already have font handling or do not want to use this font handler you don't have to define it.`"
 
@@ -46,30 +44,33 @@ Mouse cursors are always baked by default as well, always with a fixed size [as 
 
 As a side note: _Theoretically_ nothing stops you from saving the atlas as an image file and including it in the binary to skip the baking process. _In reality_ this is impossible in Nuklear's default configuration, as the atlas coordinates and image baking are handled in the same function [`nk_font_bake`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L281). If such an optimization is desired, [`nk_font_bake`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L1153) would need to be split to output the coordinates and skip the baking process. A suitable file format to implement such a task is the [Artery Atlas Font format](https://github.com/Chlumsky/artery-font-format).
 
-### Configuring the font
+## Configuring the font
 <details><summary>List of </summary>
 
 </details>
 
 [`nk_style_load_all_cursors(ctx, atlas->cursors);`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_style.c#L762)
 
-### Oversampling
+## Oversampling
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/oversample_horizontal_only.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/oversample_horizontal_only.png)
 
-## Subsetting, compressing, appending to the binary
+## Texture size limits
+[8k Texture CJK](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/worst-case.png)
+
+# Subsetting, compressing, appending to the binary
 Font files, especially the ones covering the Chinese, Japanese and Korean Characters (commonly referred to as [CJK](https://en.wikipedia.org/wiki/CJK_characters)), like [Google's Noto in it's CJK variants](https://github.com/googlefonts/noto-cjk), quickly become large in size. 20mB font files are rather common if you don't limit yourself to western languages. This clashes with Nuklear's goal of lean, statically compiled nature and the ability to target embedded platforms.
 Here we have a couple of options to greatly reduce filesize of the font
 
 stb_truetype.h [does not use hinting](https://github.com/nothings/stb/blob/c0c982601f40183e74d84a61237e968dca08380e/stb_truetype.h#L23). As such we can fully strip out all hinting information. Commonly 
-### Packing fonts using [PyFT's](https://github.com/fonttools/fonttools) subset command
+## Packing fonts using [PyFT's](https://github.com/fonttools/fonttools) subset command
 
 Download and install Python FontTools using pip. 
 
-## Font sharpness
+# Font sharpness
 stb_truetype causes blurriness to the text under certain circumstances. Thus Nuklear suffers from slightly blurry text in it's default configuration if you are unlucky, especially when compared to the sharp and pixel perfect default ProggyClean.ttf. This is in small part because [character hinting is not used](https://github.com/nothings/stb/blob/c0c982601f40183e74d84a61237e968dca08380e/stb_truetype.h#L23), but the main cause is some (to me) unknown interaction of certain font sizes with stb_truetype's algorithm. Blurry text issues have been reported multiple times in both repos over the years. Luckily this can be fixed, without switching font handlers. Choosing the correct font size is the single biggest factor in how sharp your font is perceived, without resorting to heavy oversampling.
 
-### Pixel Snap
+## Pixel Snap
 Nuklear allows you to set [`struct nk_font_config.pixel_snap = true;`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3791).
 This [rounds the float `glyph->xadvance`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L385) to the nearest integer. `xadvance` is the amount that character's texture is horizontally incremented, when placed by Nuklear. This is a feature of *Nuklear* and doesn't change stb_truetype's baking process.  As such, the font atlas remains identical.
 xadvance values go from this: 
@@ -85,6 +86,6 @@ to this:
 
 The pro of doing this, is improved sharpness by forcing all glyphs to be pixel aligned. Otherwise, when placing glyphs as defined by the sub-pixel positions of the font, the GPU's bilinear filtering interpolates the pixel values and the sharpness decreases if a glyph has a particularly unlucky sub-pixel placement in a string. The sharpness improvement is especially visible in the "lis" of the world "English" and 語. Moreover this prevents small sampling artefacts in the case of no oversampling and non-pixel aligned glyphs. Eg. the "h" in "English" and "a" in "...and J" appear to be cut off at the right side. The con of doing this, is that it changes the character spacing as defined by the font, visualized by the horizontal "jumping" you see in the gif.
 
-[As mentioned by the documentation](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3792), oversampling should be disabled if Pixel snap is enabled. (Contrary to the doc, technically only horizontal oversampling should be this disabled. Though mixing vertical oversampling and pixel snap is a use case I don't see the upside of.) If horizontal oversampling is enabled, then the GPU has actually something to sample against when doing bilinear interpolation, cutting down on the perceived sharpness loss and eliminating the cut-off artefact if no pixel snap is used. But you pay with 3x GPU memory cost. As already mentioned, [Nuklear's default font config](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L861) enables 3x horizontal oversampling, which seems to be a good sweet spot. Enabling Pixel snap together with horizontal oversampling barely changes sharpness, but still messes with Glyph positioning. It is thus discouraged as per the doc.
+[As mentioned by the documentation](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3792), oversampling should be disabled if Pixel snap is enabled. (Contrary to the doc, only horizontal oversampling *needs* be this disabled. Though mixing vertical oversampling and pixel snap is a use case I don't see the upside of) If horizontal oversampling is enabled, then the GPU has actually something to sample against when doing bilinear interpolation, cutting down on the perceived sharpness loss and eliminating the cut-off artefact if no pixel snap is used. But you pay with 3x GPU memory cost. As already mentioned, [Nuklear's default font config](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L861) enables 3x horizontal oversampling, which seems to be a good sweet spot. Enabling Pixel snap together with horizontal oversampling barely changes sharpness, but still messes with Glyph positioning. It is thus discouraged as per the doc.
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Oversample_Pixelsnap_comparison.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Oversample_Pixelsnap_comparison.gif)
