@@ -47,7 +47,7 @@ If [`NK_INCLUDE_DEFAULT_FONT`](https://github.com/Immediate-Mode-UI/Nuklear/blob
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/fallback.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/fallback.png)
 
-However, if the question mark is not present, you will get a segfault. *Theoretically* there is a safeguard for this case, the [.notdef glyph](https://en.wikipedia.org/wiki/Unicode_input#Availability), aka the famous tofu block. As you can see, the icons didn't have a question mark baked and still were replaced by the tofu block. This is because the font has the .notdef character defined and subsequently baked.
+However, if the question mark is not present, you will get an assert or SegFault if asserts are disabled. *Theoretically* there is a safeguard for this case, the [.notdef glyph](https://en.wikipedia.org/wiki/Unicode_input#Availability), aka the famous tofu block. As you can see, the icons didn't have a question mark baked and still were replaced by the tofu block. This is because the font has the .notdef character defined and subsequently baked.
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef.png)
 
