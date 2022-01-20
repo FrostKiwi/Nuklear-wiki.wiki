@@ -19,7 +19,7 @@ If you want to try it out for yourself, download [Visual CPP build-tools](https:
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/build-tools.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/build-tools.png)
 </details>
 
-The guide is written for all back ends, that make use of Nuklear's font management, like DirectX, OpenGL, OpenGL ES etc.
+The guide is written for all back ends that make use of Nuklear's font management, like DirectX, OpenGL, OpenGL ES etc.
 # The basics
 By default Nuklear bakes any TrueType (.ttf) or OpenType (.otf) font file using [stb_truetype.h](https://github.com/nothings/stb/blob/master/stb_truetype.h) and draws its widgets using the resulting font atlas if [`NK_INCLUDE_FONT_BAKING`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L103) is defined. This happens *every* time you launch your program, there exists no persistent  caching algorithm. If no font file is provided and [`NK_INCLUDE_DEFAULT_FONT`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L104) is defined, then a [base85 encoded version](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L584) of [ProggyClean.ttf](https://github.com/bluescan/proggyfonts) is baked instead.
 In its default configuration, Nuklear provides *no other means* of handling fonts, although the avenue of interfacing to [another font handler is open](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L103). "`If you already have font handling or do not want to use this font handler you don't have to define it.`"
