@@ -75,6 +75,7 @@ Nuklear provides no abstraction higher than individually changing fonts in betwe
 stb_truetype causes blurriness to the text under certain circumstances. Thus Nuklear suffers from slightly blurry text in its default configuration if you are unlucky, especially when compared to the sharp and pixel perfect default ProggyClean.ttf. This is in small part because [character hinting is not used](https://github.com/nothings/stb/blob/c0c982601f40183e74d84a61237e968dca08380e/stb_truetype.h#L23), but the main cause is some (to me) unknown interaction of certain font sizes with stb_truetype's algorithm. Blurry text issues have been reported multiple times in both repos over the years. Luckily this can be fixed, without switching font handlers. Choosing the correct font size is the single biggest factor in how sharp your font is perceived, without resorting to heavy oversampling.
 
 ## Finding the correct size
+Insert the baking process into your main rendering GUI loop, add a float property and connect it to the float size. Obviously only for testing and not the finished GUI, as we absolutely kill performance doing this. Using the GLFW backend, this look like this in my case:
 ```C
 if (nk_begin_titled(ctx, "demo", "oversample h=1 v=1, pixel_snap on",
 		    nk_rect(1, 1, 380, 380),
@@ -90,9 +91,15 @@ if (nk_begin_titled(ctx, "demo", "oversample h=1 v=1, pixel_snap on",
 	NotoSansCJKjp_Regular_otf.size, font_size, &cfg_latin);
     nk_glfw3_font_stash_end(glfw);
 
+    nk_layout_row_dynamic(ctx, 20, 1);
+    nk_label(ctx, "ASCII only Test string... @ # ! $", NK_TEXT_LEFT);
     [...]
 ```
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/sharp_size.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/sharp_size.gif)
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Bad-size-good-size.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Bad-size-good-size.gif)
+
+To what extent the wrong font size can make your text appear blurry is especially visible with the Japanese Kanji, which go from sharp to being a blurry mess.
 ## Pixel Snap
 Nuklear allows you to set [`struct nk_font_config.pixel_snap = true;`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3791).
 This [rounds the float `glyph->xadvance`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L385) to the nearest integer. `xadvance` is the amount that character's texture is horizontally incremented, when placed by Nuklear. This is a feature of *Nuklear* and doesn't change stb_truetype's baking process.  As such, the font atlas remains identical.
