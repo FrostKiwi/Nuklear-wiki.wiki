@@ -61,7 +61,7 @@ As such, you will get an assert or SegFault if asserts are disabled, if you have
 [`nk_style_load_all_cursors(ctx, atlas->cursors);`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_style.c#L762)
 
 ## Oversampling
-The jack-hammer solution to font sharpness issues. This is [a feature of stb_truetype](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/stb_truetype.h#L635), that increases the resolution of the glyphs in the font atlas, whilst taking into account how bilinear filtering on the GPU works. Thus the font atlas itself appears blurred when oversampling is used. [Nuklear's default font config](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L861) defines 3x horizontal oversampling to account for an issue resulting due to an interaction of sub-pixel positioning of characters and the GPU's bilinear filtering, further discussed in the Font sharpness chapter.
+The jack-hammer solution to font sharpness issues. This is [a feature of stb_truetype](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/stb_truetype.h#L635), that increases the resolution of the glyphs in the font atlas, whilst taking into account how bilinear filtering on the GPU works. Thus the font atlas itself appears blurred when oversampling is used. [Nuklear's default font config](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L861) defines 3x horizontal oversampling to account for an issue resulting due to an interaction of sub-pixel positioning of characters and the GPU's bilinear filtering, further discussed in the Font sharpness chapter. Also it only weakly counteracts the main cause of font sharpness loss, stb_truetype baking blurry with certain font sizes, also discussed in the Font sharpness chapter.
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/oversample_horizontal_only.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/oversample_horizontal_only.png)
 
@@ -74,6 +74,25 @@ Nuklear provides no abstraction higher than individually changing fonts in betwe
 # Font sharpness
 stb_truetype causes blurriness to the text under certain circumstances. Thus Nuklear suffers from slightly blurry text in its default configuration if you are unlucky, especially when compared to the sharp and pixel perfect default ProggyClean.ttf. This is in small part because [character hinting is not used](https://github.com/nothings/stb/blob/c0c982601f40183e74d84a61237e968dca08380e/stb_truetype.h#L23), but the main cause is some (to me) unknown interaction of certain font sizes with stb_truetype's algorithm. Blurry text issues have been reported multiple times in both repos over the years. Luckily this can be fixed, without switching font handlers. Choosing the correct font size is the single biggest factor in how sharp your font is perceived, without resorting to heavy oversampling.
 
+## Finding the correct size
+```C
+if (nk_begin_titled(ctx, "demo", "oversample h=1 v=1, pixel_snap on",
+		    nk_rect(1, 1, 380, 380),
+		    NK_WINDOW_BORDER|NK_WINDOW_MOVABLE|NK_WINDOW_SCALABLE|
+		    NK_WINDOW_MINIMIZABLE|NK_WINDOW_TITLE)){
+    nk_layout_row_dynamic(ctx, 40, 1);
+    static float font_size = 27.5;
+    nk_property_float(ctx, "Font size:", 0, &font_size, 100, 0.01, 0.01);
+
+    nk_glfw3_font_stash_begin(glfw, &atlas);
+    latin = nk_font_atlas_add_from_memory(
+	atlas, (void *)NotoSansCJKjp_Regular_otf.pnt,
+	NotoSansCJKjp_Regular_otf.size, font_size, &cfg_latin);
+    nk_glfw3_font_stash_end(glfw);
+
+    [...]
+```
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/sharp_size.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/sharp_size.gif)
 ## Pixel Snap
 Nuklear allows you to set [`struct nk_font_config.pixel_snap = true;`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3791).
 This [rounds the float `glyph->xadvance`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L385) to the nearest integer. `xadvance` is the amount that character's texture is horizontally incremented, when placed by Nuklear. This is a feature of *Nuklear* and doesn't change stb_truetype's baking process.  As such, the font atlas remains identical.
@@ -94,6 +113,11 @@ The pro of doing this, is improved sharpness by forcing all glyphs to be pixel a
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Oversample_Pixelsnap_comparison.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Oversample_Pixelsnap_comparison.gif)
 
+Carrying this to the logical conclusion: What is better, default 3x horizontal oversampling + no pixel snap or no oversampling + pixel snap?
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/default_vs_pixelsnap.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/default_vs_pixelsnap.gif)
+
+Not much of a difference in terms of sharpness. So I'd say go with PixelSnap + no oversampling for more memory headroom.
 
 # Subsetting, compressing, appending to the binary
 Font files, especially the ones covering the Chinese, Japanese and Korean Characters (commonly referred to as [CJK](https://en.wikipedia.org/wiki/CJK_characters)), like [Google's Noto in its CJK variants](https://github.com/googlefonts/noto-cjk), quickly become large in size. 20mB font files are rather common if you don't limit yourself to western languages. This clashes with Nuklear's goal of lean, statically compiled nature and the ability to target embedded platforms.
