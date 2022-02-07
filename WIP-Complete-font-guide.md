@@ -93,7 +93,8 @@ if (nk_begin_titled(ctx, "demo", "oversample h=1 v=1, pixel_snap on",
 
     nk_layout_row_dynamic(ctx, 20, 1);
     nk_label(ctx, "ASCII only Test string... @ # ! $", NK_TEXT_LEFT);
-    [...]
+}
+nk_end(ctx);
 ```
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/sharp_size.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/sharp_size.gif)
 
