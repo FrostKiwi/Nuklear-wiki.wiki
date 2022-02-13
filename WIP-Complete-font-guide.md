@@ -38,9 +38,94 @@ Nuklear is fully aware of every unicode codepoint it requires. After building th
 ## Configuring the font
 You may setup and switch between as many fonts as you wish. Different text sizes are treated as their own separate fonts.
 If [`NK_INCLUDE_DEFAULT_FONT`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L104) is undefined, you are required to setup at least one font. Otherwise your program will hit an assert or SegFault if asserts are disabled. If you use one of the [provided back ends](https://github.com/Immediate-Mode-UI/Nuklear/tree/master/demo), configuring a font consists of:
-* Creating a struct nk_font
-`struct nk_font * latin, * icons, * japan;`
+* Creating a [struct nk_font](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3820)
+```C
+struct nk_font * latin, * icons, * japan;
+```
+This name is how you will access and switch the fonts in your GUI definition
+* Creating a [struct nk_font_atlas](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3837) for a font each (There are ways of combining multiple fonts into a single atlas, but it's a bit more involved)
+```C
+struct nk_font_atlas  *atlas;
+struct nk_font_atlas  *atlas_icon;
+struct nk_font_atlas  *atlas_jap;
+```
+* Creating an array consisting of nk_runes to define which characters should be baked into the atlas
+```C
+nk_rune ranges_latin[] = {
+    0x0020, 0x007E,    	/* Ascii */
+    0x00A1, 0x00FF,    	/* Symbols + Umlaute */
+    0x0410, 0x044F,    	/* Main Cyrillic */
+    0
+};
+nk_rune ranges_icons[] = {
+    0xF07C, 0xF07C,	/*   */
+    0xF083, 0xF083,	/*   */
+    0xF0AD, 0xF0AD,	/*   */
+    0xF021, 0xF021,	/*   */
+    0
+};
+nk_rune ranges_japan[] = {
+    0x0020, 0x007E,
+    0x3001, 0x3003,    	/* 、。〃 */
+    0x3005, 0x301F,    	/* 々〆〇 and brackets */
+    0x3036, 0x3036,    	/* 〶 */
+    0x3041, 0x309F,    	/* Hiragana */
+    0x30A0, 0x30FF,    	/* Katakana */
+    /* 0x4E00, 0x9FFF, */    /* All Kanji */
+    /* Joyo Kanji List */
+#include "joyo-unicode.txt"
+    0
+};
+```
+Here you may specify in as much detail as you wish, which Unicode ranges you need. The Unicode ranges do not need to be in ascending order, but the array always needs to end with a zero. Check online the requirements of your target languages. Consider how a user is supposed to interact with your system, so in Japanese maybe you need both Half-Width and Full-Width Kana? Stuff like this. What happens if a user enters a character not existing is discussed in the sub-chapter "Always bake the question mark". Including the whole CJK block for eastern languages may lead to some startup delay, as ~21000 glyph are being baked. Performance is talked about in the sub-chapter "Texture size limits and performance".
 
+Nuklear also includes [some default functions](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L75) to give you those ranges. [nk_font_default_glyph_ranges()](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L75) gives you ASCII + Umlaute for German and other European languages, [nk_font_chinese_glyph_ranges()](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L81) ASCII + most of the CJK block, [nk_font_cyrillic_glyph_ranges()](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L94) ASCII + Cyrillic + Extended Cyrillic and [nk_font_korean_glyph_ranges()](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L106) for ASCII + Korean + Their CJK block requirements.
+* Assign those ranges to their respective fonts and configure other font options you may want to. (Those options are discussed in detail below)
+```C
+/* assign Glyph ranges, disable oversampling, enable pixel snapping */
+cfg_latin.range = ranges_latin;
+cfg_icons.range = ranges_icons;
+cfg_japan.range = ranges_japan;
+cfg_latin.oversample_h = cfg_latin.oversample_v = 1;
+cfg_icons.oversample_h = cfg_icons.oversample_v = 1;
+cfg_japan.oversample_h = cfg_japan.oversample_v = 1;
+cfg_latin.pixel_snap = true;
+cfg_icons.pixel_snap = true;
+cfg_japan.pixel_snap = true;
+```
+* For each font:
+  * Call the `_font_stash_begin()` of your back end implementation whilst specifying the target font_atlas
+  * Assign the font-file to your the backing process whilst specifying it's size and the config. There are many ways to provide the font-file, discussed in the last chapter 
+  * call `_font_stash_end()` of your back end implementation to start the baking process
+```C
+nk_glfw3_font_stash_begin(glfw, &atlas);
+latin = nk_font_atlas_add_from_memory(
+    atlas, (void *)NotoSansCJKjp_Regular_otf.pnt,
+    NotoSansCJKjp_Regular_otf.size, 27.5, &cfg_latin);
+nk_glfw3_font_stash_end(glfw);
+	
+nk_glfw3_font_stash_begin(glfw, &atlas_icon);
+icons = nk_font_atlas_add_from_memory(
+    atlas_icon, (void *)icons_ttf.pnt,
+    icons_ttf.size, 63.5, &cfg_icons);
+nk_glfw3_font_stash_end(glfw);
+    
+nk_glfw3_font_stash_begin(glfw, &atlas_jap);
+japan = nk_font_atlas_add_from_memory(
+    atlas_jap, (void *)NotoSansCJKjp_Regular_otf.pnt,
+    NotoSansCJKjp_Regular_otf.size, 40.25, &cfg_japan);
+nk_glfw3_font_stash_end(glfw);
+```
+* Optionally enable the Nuklear-drawn mouse cursor by calling providing any of the atlases used
+  * If you do this, please remember to disable the real hardware drawn cursor and if you have V-Sync enabled, the mouse cursor will lag one frame behind, creating a sloppy mouse feel
+```C
+nk_style_load_all_cursors(ctx, atlas->cursors);
+```
+* Finally set at least one font active
+```C
+nk_style_set_font(ctx, &latin->handle);
+```
+If you don't use one of the provided back ends, eg. when you have to implement a back end yourself, then you should follow the doc [here](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3653) and look how the demo back end handle their [_font_stash_begin()](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/demo/glfw_opengl3/nuklear_glfw_gl3.h#L393) and [_font_stash_end()](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/demo/glfw_opengl3/nuklear_glfw_gl3.h#L401) implementations.
 
 ### Icons
 The workflow for icons is identical if you are happy with single-color icons. Get yourself an icon font like [Font awesome](https://github.com/FortAwesome/Font-Awesome) and download their .otf or .ttf version. When creating the font config, define the icons you want to use. The icon's color is changed the same way any other text color is changed.
@@ -80,9 +165,6 @@ However, stb_truetype doesn't always pick up on this. In the full Google Noto fo
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef_missing.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef_missing.png)
 
 As such, you will get an assert or SegFault if asserts are disabled, if you have a missing character in a font without the question mark present. So make sure to bake ?, which is code point `0x003F`, when you don't intend on baking the ASCII range. If you have a font without the question mark or an icon-only font, then redefine [`struct nk_font_config.fallback_glyph`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3807) to another code point that is present in your font. This caution may be overkill, but it definitely beats hard to debug segfaults down the line.
-
-
-[`nk_style_load_all_cursors(ctx, atlas->cursors);`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_style.c#L762)
 
 ## Oversampling
 The jack-hammer solution to font sharpness issues. This is [a feature of stb_truetype](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/stb_truetype.h#L635), that increases the resolution of the glyphs in the font atlas, whilst taking into account how bilinear filtering on the GPU works. Thus the font atlas itself appears blurred when oversampling is used. [Nuklear's default font config](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L861) defines 3x horizontal oversampling to account for an issue resulting due to an interaction of sub-pixel positioning of characters and the GPU's bilinear filtering, further discussed in the Font sharpness chapter. Also it only weakly counteracts the main cause of font sharpness loss, namely stb_truetype baking blurry with certain font sizes, also discussed in the Font sharpness chapter.
@@ -125,9 +207,9 @@ Now you may click and drag the Nuklear property to find the sizes, that appear s
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/sharp_size.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/sharp_size.gif)
 
-[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Bad-size-good-size.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Bad-size-good-size.gif)
+To what extent the wrong font size can make your text appear blurry is especially visible in the following comparison GIF, where the Japanese Kanji go from sharp to being a blurry mess.  Keep your eyes peeled for detecting artefacts that come from stb_truetype's baking algorithm and avoid the font sizes, that cause them. In the above GIF you can see sides of letters being cut off, as compared to their neighbouring letters. Especially bad is letter B in "Bad", which has it's bottom side cut off by a pixel. These luckily only happen on sizes, that are also blurry.
 
-To what extent the wrong font size can make your text appear blurry is especially visible in this comparison, where the Japanese Kanji go from sharp to being a blurry mess.  Keep your eyes peeled for detecting artefacts that come from stb_truetype's baking algorithm and avoid the font sizes, that cause them. In the above GIF you can see sides of letters being cut off, as compared to their neighbouring letters. Especially bad is letter B in "Bad", which has it's bottom side cut off by a pixel. These luckily only happen on sizes, that are also blurry.
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Bad-size-good-size.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Bad-size-good-size.gif)
 
 There appears to be no rime or reason as to which which sizes are sharp and which are blurry. But there is some logic to it: Sharp sizes should be specified down to 0.05 font size steps. That is the smallest amount of size change, that I perceive a sharpness difference in. Sharp steps usually come in integer steps as well. For instance, 27.25, 32.25, 37.25 etc. for a font may all appear sharp. This integer step changes from font to font and is nothing to be relied upon however, so just test the font and write down the sharp sizes.
 ## Pixel Snap
