@@ -40,6 +40,10 @@ You may setup and switch between as many fonts as you wish. Different text sizes
 If [`NK_INCLUDE_DEFAULT_FONT`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L104) is undefined, you are required to setup at least one font. Otherwise your program will hit an assert or SegFault if asserts are disabled. If you use one of the [provided back ends](https://github.com/Immediate-Mode-UI/Nuklear/tree/master/demo), configuring a font consists of:
 * Creating a struct nk_font
 
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/config_icons.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/config_icons.png)
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/code_icons.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/code_icons.png)
+
 ### Always bake the question mark...
 ...even if your font is for non-western languages only!
 [As defined in the source](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L876), the fallback character is the question mark. If the Unicode character is not present in the atlas, it will be replaced with the question mark.
@@ -152,6 +156,8 @@ pyftsubset NotoSansCJKjp-Regular.otf --unicodes-file=joyo-kanji-unicode-pyftsubs
 The same goes for icon fonts as well. You can usually find the desired code points online on the font's preview pages or you can inspect the font with [fontforge](https://github.com/fontforge/fontforge) and find the code points that way. Set the Encoding view in fontforge to "Compact".
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/compact.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/compact.png)
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/fontforge.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/fontforge.png)
 
 This way only the existing icons are shown. Now you may pick out the icons you want to subset by writing down their code points.
 ## Appending to the binary
