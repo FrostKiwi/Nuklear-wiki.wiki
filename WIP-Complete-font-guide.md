@@ -1,7 +1,6 @@
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/banner.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/banner.png)
 # Before we get started...
 * To judge font sharpness screenshots and gifs are provided. You should view these ***unscaled, 1:1***, without the browser's image scaling, to properly asses the quality of text. Every image is clickable and opens up the image directly, so you can view it 1:1 in a new tab.
-* All performance numbers and comparisons are best-case only: on a modern workstation with compiler optimizations turned to the max. Namely -Ofast and LTO, on an AMD Ryzen 7 2700X turboing to 4.3 GHz during the font baking process.
 * Certain Nuklear back ends may use native, platform specific font rendering features. This guide ***does not apply*** in those cases. This includes the Windows GDI and GDI+ back ends, though they shouldn't be used due to some issues.
 <details><summary>Details and build instructions around the Windows only GDI implantations</summary>
 
@@ -66,7 +65,8 @@ The jack-hammer solution to font sharpness issues. This is [a feature of stb_tru
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/oversample_horizontal_only.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/oversample_horizontal_only.png)
 
 The price you pay for using this is GPU memory and bake times. Using oversampling exponentially increases memory usage and should thus only be used as a last resort. Oversampling is one of the easiest ways to blow past texture size limits when using non-western language like Chinese with large font sizes. Which brings us to...
-## Texture size limits
+## Texture size limits and performance
+* All performance numbers and comparisons are best-case only: on a modern workstation with compiler optimizations turned to the max. Namely -Ofast and LTO, on an AMD Ryzen 7 2700X turboing to 4.3 GHz during the font baking process.
 [8k Texture CJK](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/worst-case.png)
 ## Working with multiple fonts
 Nuklear provides no abstraction higher than individually changing fonts in between defining GUI elements.
@@ -96,12 +96,15 @@ if (nk_begin_titled(ctx, "demo", "oversample h=1 v=1, pixel_snap on",
 }
 nk_end(ctx);
 ```
-Now you may click and drag the Nuklear property to find the sizes, that appear sharp to you. Initialize your fonts with those sharp values that you found.
+Now you may click and drag the Nuklear property to find the sizes, that appear sharp to you. Initialize your fonts with those sharp values that you found. 
+
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/sharp_size.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/sharp_size.gif)
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Bad-size-good-size.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Bad-size-good-size.gif)
 
-To what extent the wrong font size can make your text appear blurry is especially visible with the Japanese Kanji, which go from sharp to being a blurry mess.
+To what extent the wrong font size can make your text appear blurry is especially visible in this comparison, where the Japanese Kanji go from sharp to being a blurry mess.  Keep your eyes peeled for detecting artefacts that come from stb_truetype's baking algorithm and avoid the font sizes, that cause them. In the above GIF you can see sides of letters being cut off, as compared to their neighbouring letters. Especially bad is letter B in "Bad", which has it's bottom side cut off by a pixel. These luckily only happen on sizes, that are also blurry.
+
+There appears to be no rime or reason as to which which sizes are sharp and which are blurry. But there is some logic to it: Sharp sizes should be specified down to 0.05 font size steps. That is the smallest amount of size change, that I perceive a sharpness difference in. Sharp steps usually come in integer steps as well. For instance, 27.25, 32.25, 37.25 etc. for a font may all appear sharp. This integer step changes from font to font and is nothing to be relied upon however, so just test the font and write down the sharp sizes.
 ## Pixel Snap
 Nuklear allows you to set [`struct nk_font_config.pixel_snap = true;`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3791).
 This [rounds the float `glyph->xadvance`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L385) to the nearest integer. `xadvance` is the amount that character's texture is horizontally incremented, when placed by Nuklear. This is a feature of *Nuklear* and doesn't change stb_truetype's baking process.  As such, the font atlas remains identical.
@@ -146,14 +149,18 @@ We can also specify unicode codepoints with files. For instance, [using this fil
 ```
 pyftsubset NotoSansCJKjp-Regular.otf --unicodes-file=joyo-kanji-unicode-pyftsubset.txt --no-hinting
 ```
-The same goes for icon fonts as well. You can usually find the desired code points online on the font's preview pages or you can inspect the font with [fontforge](https://github.com/fontforge/fontforge) and find the code points that way.
+The same goes for icon fonts as well. You can usually find the desired code points online on the font's preview pages or you can inspect the font with [fontforge](https://github.com/fontforge/fontforge) and find the code points that way. Set the Encoding view in fontforge to "Compact".
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/compact.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/compact.png)
+
+This way only the existing icons are shown. Now you may pick out the icons you want to subset by writing down their code points.
 ## Appending to the binary
 We can of course keep the font file on the disk and access it as per usual, but keeping everything in a single program makes for easier deployment. This opens a vast array of "embedded resources" options. Here are a couple ways of doing this:
 
 * You may encode your file in base85 and paste it directly into your source, as Nuklear provides the ability to directly add base85 encoded font files via [nk_font_atlas_add_compressed_base85()](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L1109) and is the way how Nuklear provides the default font. However, the binary -> ASCII conversion carries a 25% size increase penalty.
-* A more elegant version is to command your linker to append the font file to your final binary. First convert your font file into an object file. With the GNU Toolchain this can be done via `ld -r -b binary -o font.o font.ttf` and with the LLVM/clang toolchain we have to specify the target architecture `ld -r -b binary -m elf_amd64 -o font.o font.ttf`. Now you may link this resulting object file during compilation. In the source, you may use [`nk_font_atlas_add_from_memory()`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L1023) to load the font file now. The pointer to the font file comes in the form of `extern const char _binary_font_ttf_start[];` and the size is found via `_binary_font_ttf_end - _binary_font_ttf_start`. The exact names of the symbols can be verified with the program nm `nm font.o`. My Makefile for instance puts all files in a resource folder into a res.o and outputs a res.h with the symbols to access them. Setting up something similar can make this workflow very convenient.
+* A more elegant version is to command your linker to append the font file to your final binary. First convert your font file into an object file. With the GNU Toolchain this can be done via `ld -r -b binary -o font.o font.ttf` and with the LLVM/clang toolchain we have to specify the target architecture `ld -r -b binary -m elf_amd64 -o font.o font.ttf`. Now you may link this resulting object file during compilation. In the source, you may use [`nk_font_atlas_add_from_memory()`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L1023) to load the font file now. The pointer to the font file comes in the form of `extern const char _binary_font_ttf_start[];` and the size is found via `_binary_font_ttf_end - _binary_font_ttf_start`. (You may not use the size symbol after linking [because of PIE](https://stackoverflow.com/questions/54844677/why-doesnt-a-linked-binary-files-size-symbol-work-correctly)) The exact names of the symbols can be verified with the program nm `nm font.o`. My Makefile for instance puts all files that are in my resource folder into a res.o and outputs a res.h with the symbols and sizes pulled from nm to access them. Setting up something similar can make this a convenient drag&drop workflow.
 * If you come from the future and proposal [N2592](http://www.open-std.org/jtc1/sc22/wg14/www/docs/n2592.htm) made it into the C23 standard, you can use C23 to #embed your file directly without messing around with the linker.
-* With Windows' Visual C/C++ toolchain this is done via the [Windows Resource](https://en.wikipedia.org/wiki/Resource_(Windows)) format. Visual Studio allows you to include it and the same format is provided in MSYS via windres.exe. You may mix windows' resource format and the ld format in the same program with the MSYS+MinGW64 toolchain.
+* With Windows' Visual C/C++ toolchain this is done via the [Windows Resource](https://en.wikipedia.org/wiki/Resource_(Windows)) format, where you specify the symbol name you access it with in the rc textfile. Visual Studio allows you to do that within it's IDE and the same format is provided in MSYS via windres.exe. You may actually mix Windows' resource format and the ld format in the same program with the MSYS+MinGW64 toolchain. So if you compile your program using MINGW64 on windows, you may use the Windows style resource file [to give your program an Icon](https://stackoverflow.com/questions/708238/how-do-i-add-an-icon-to-a-mingw-gcc-compiled-executable) and continue using the GNU Toolchain to link your font, making it easy to support *NIX and Windows ports of your program.
 ## Compressing the font-file
 Font files compress quite well. You may use the classic [zlib](https://zlib.net/) to compress the file before including it as a binary and decompress it before giving it to nk_font_atlas_add_from_memory(). The Noto Font mentioned above, subset with German, Russian and Japanese and no hinting information, results in a 1.5MB .ttf file and 1.1MB .otf file. Zlib compresses the ttf file to 882KB and the otf file to 916KB. A more modern solution, but also with a bigger code-base is [Facebook's ZSTD](https://github.com/facebook/zstd), though the sizes only decrease by a further 50KB.
 
