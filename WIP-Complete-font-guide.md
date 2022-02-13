@@ -96,6 +96,7 @@ if (nk_begin_titled(ctx, "demo", "oversample h=1 v=1, pixel_snap on",
 }
 nk_end(ctx);
 ```
+Now you may click and drag the Nuklear property to find the sizes, that appear sharp to you. Initialize your fonts with those sharp values that you found.
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/sharp_size.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/sharp_size.gif)
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Bad-size-good-size.gif)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/Bad-size-good-size.gif)
