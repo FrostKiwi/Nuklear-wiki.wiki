@@ -40,9 +40,28 @@ You may setup and switch between as many fonts as you wish. Different text sizes
 If [`NK_INCLUDE_DEFAULT_FONT`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L104) is undefined, you are required to setup at least one font. Otherwise your program will hit an assert or SegFault if asserts are disabled. If you use one of the [provided back ends](https://github.com/Immediate-Mode-UI/Nuklear/tree/master/demo), configuring a font consists of:
 * Creating a struct nk_font
 
+### Icons
+The workflow for icons is identical if you are happy with single-color icons. Get yourself an icon font like [Font awesome](https://github.com/FortAwesome/Font-Awesome) and download their .otf or .ttf version. When creating the font config, define the icons you want to use. The icon's color is changed the same way any other text color is changed.
+
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/config_icons.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/config_icons.png)
 
+You can usually find the desired code points [online on the font's preview pages](https://fontawesome.com/icons/battery-three-quarters?s=solid) or you can inspect the font with [fontforge](https://github.com/fontforge/fontforge) and find the code points that way. Set the Encoding view in fontforge to "Compact".
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/compact.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/compact.png)
+
+Now you can hover over the icon that you want and read out the related Unicode code point.
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/fontforge.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/fontforge.png)
+
+What is really nice, is that if you install said font and your text editor properly accesses it, then you can just copy-paste the icon into your code and see the icon directly in your source code! No need for the cumbersome `\u00C0` notation. Of course this assumes, that your text editor is editing a source-code file, that is Unicode encoded, which these days is the standard.
+
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/code_icons.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/code_icons.png)
+
+If your text editor does not properly access the installed font, then it will show up as a tofu block, but will continue to work just as well.
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/no-font.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/no-font.png)
+
+Want multi-color icons? Then you gotta bake them into their own nk_image. One such option, that fits Nuklear's design goals of statically compiled and lean C code is [NanoSVG](https://github.com/memononen/nanosvg). This takes in a .svg file of and outputs a colorful RGBA array, which you can format as an nk_image. Then you insert them in any place, that Nuklear accepts nk_image. Eg. instead of using [nk_button_label](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L2931) you'll be using [nk_button_image](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L2934). In fact most Nuklear elements have nk_image variants. You have to take care though at what size you bake and match it to the Nuklear element you are baking for, so you don't lose sharpness due to bilinear scaling.
 
 ### Always bake the question mark...
 ...even if your font is for non-western languages only!
@@ -153,11 +172,7 @@ We can also specify unicode codepoints with files. For instance, [using this fil
 ```
 pyftsubset NotoSansCJKjp-Regular.otf --unicodes-file=joyo-kanji-unicode-pyftsubset.txt --no-hinting
 ```
-The same goes for icon fonts as well. You can usually find the desired code points online on the font's preview pages or you can inspect the font with [fontforge](https://github.com/fontforge/fontforge) and find the code points that way. Set the Encoding view in fontforge to "Compact".
-
-[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/compact.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/compact.png)
-
-[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/fontforge.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/fontforge.png)
+The same goes for icon fonts as well, as mentioned in the Icons chapter above.
 
 This way only the existing icons are shown. Now you may pick out the icons you want to subset by writing down their code points.
 ## Appending to the binary
