@@ -39,6 +39,8 @@ Nuklear is fully aware of every unicode codepoint it requires. After building th
 You may setup and switch between as many fonts as you wish. Different text sizes are treated as their own separate fonts.
 If [`NK_INCLUDE_DEFAULT_FONT`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L104) is undefined, you are required to setup at least one font. Otherwise your program will hit an assert or SegFault if asserts are disabled. If you use one of the [provided back ends](https://github.com/Immediate-Mode-UI/Nuklear/tree/master/demo), configuring a font consists of:
 * Creating a struct nk_font
+`struct nk_font * latin, * icons, * japan;`
+
 
 ### Icons
 The workflow for icons is identical if you are happy with single-color icons. Get yourself an icon font like [Font awesome](https://github.com/FortAwesome/Font-Awesome) and download their .otf or .ttf version. When creating the font config, define the icons you want to use. The icon's color is changed the same way any other text color is changed.
