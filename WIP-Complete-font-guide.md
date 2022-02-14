@@ -36,7 +36,11 @@ Theoretically nothing stops you from saving the atlas as an image file and inclu
 ### Real time font baking
 Nuklear is fully aware of every unicode codepoint it requires. After building the command queue, but before rendering it, a call to stb_truetype could be made to bake the needed Glyphs. On the backend side this update could be pushed with glTexSubImage2D() in the case of OpenGL to update the GPU texture. This would remove the need to bake huge atlases to cover the vast character possibilities in non-western languages.
 ## Configuring the font
-You may setup and switch between as many fonts as you wish. Different text sizes are treated as their own separate fonts.
+You may setup and switch between as many fonts as you wish. Different text sizes are treated as their own separate fonts. Styles (italic, bold, etc.) are also treated as their own fonts! Different font styles are usually provided by different font files.
+
+[![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/NotoStyles.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/NotoStyles.png)
+
+*Each* variation of font, size, style and requires you to setup and bake them.
 If [`NK_INCLUDE_DEFAULT_FONT`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/HEADER#L104) is undefined, you are required to setup at least one font. Otherwise your program will hit an assert or SegFault if asserts are disabled. If you use one of the [provided back ends](https://github.com/Immediate-Mode-UI/Nuklear/tree/master/demo), configuring a font consists of:
 * Creating a [struct nk_font](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3820)
 ```C
@@ -78,6 +82,8 @@ nk_rune ranges_japan[] = {
 };
 ```
 Here you may specify in as much detail as you wish, which Unicode ranges you need. The Unicode ranges do not need to be in ascending order, but the array always needs to end with a zero. Check online the requirements of your target languages. Consider how a user is supposed to interact with your system, so in Japanese maybe you need both Half-Width and Full-Width Kana? Stuff like this. What happens if a user enters a character not existing is discussed in the sub-chapter "Always bake the question mark". Including the whole CJK block for eastern languages may lead to some startup delay, as ~21000 glyph are being baked. Performance is talked about in the sub-chapter "Texture size limits and performance".
+
+For eastern languages check that you pick the correct font-file with the corresponding regional variant. Specifically for Japanese, I provided some more info on this [here](https://github.com/FrostKiwi/treasurechest/blob/main/README.md#regional-variants).
 
 Nuklear also includes [some default functions](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L75) to give you those ranges. [nk_font_default_glyph_ranges()](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L75) gives you ASCII + Umlaute for German and other European languages, [nk_font_chinese_glyph_ranges()](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L81) ASCII + most of the CJK block, [nk_font_cyrillic_glyph_ranges()](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L94) ASCII + Cyrillic + Extended Cyrillic and [nk_font_korean_glyph_ranges()](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L106) for ASCII + Korean + Their CJK block requirements.
 * Assign those ranges to their respective fonts and configure other font options you may want to. (Those options are discussed in detail below)
@@ -164,7 +170,7 @@ However, stb_truetype doesn't always pick up on this. In the full Google Noto fo
 
 [![](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef_missing.png)](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/notdef_missing.png)
 
-As such, you will get an assert or SegFault if asserts are disabled, if you have a missing character in a font without the question mark present. So make sure to bake ?, which is code point `0x003F`, when you don't intend on baking the ASCII range. If you have a font without the question mark or an icon-only font, then redefine [`struct nk_font_config.fallback_glyph`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3807) to another code point that is present in your font. This caution may be overkill, but it definitely beats hard to debug segfaults down the line.
+As such, you will get an assert or SegFault if asserts are disabled, if you have a missing character in a font without the question mark present. So make sure to bake ?, which is code point `0x003F`, when you don't intend on baking the ASCII range. If you have a font without the question mark or an icon-only font, then redefine [`struct nk_font_config.fallback_glyph`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L3807) to another code point that is present in your font. This caution may be overkill, but it definitely beats frustrating segfaults down the line.
 
 ## Oversampling
 The jack-hammer solution to font sharpness issues. This is [a feature of stb_truetype](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/stb_truetype.h#L635), that increases the resolution of the glyphs in the font atlas, whilst taking into account how bilinear filtering on the GPU works. Thus the font atlas itself appears blurred when oversampling is used. [Nuklear's default font config](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_font.c#L861) defines 3x horizontal oversampling to account for an issue resulting due to an interaction of sub-pixel positioning of characters and the GPU's bilinear filtering, further discussed in the Font sharpness chapter. Also it only weakly counteracts the main cause of font sharpness loss, namely stb_truetype baking blurry with certain font sizes, also discussed in the Font sharpness chapter.
@@ -173,11 +179,32 @@ The jack-hammer solution to font sharpness issues. This is [a feature of stb_tru
 
 The price you pay for using this is GPU memory and bake times. Using oversampling exponentially increases memory usage and should thus only be used as a last resort. Oversampling is one of the easiest ways to blow past texture size limits when using non-western language like Chinese with large font sizes. Which brings us to...
 ## Texture size limits and performance
-* All performance numbers and comparisons are best-case only: on a modern workstation with compiler optimizations turned to the max. Namely -Ofast and LTO, on an AMD Ryzen 7 2700X turboing to 4.3 GHz during the font baking process.
-[8k Texture CJK](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/worst-case.png)
+Texture atlases get quite big if you work with non-western languages. Here is a very heavy use-case: The full CJK block for Japanese + European languages in a big font size without oversampling results in the following [8kx8k font atlas](https://raw.githubusercontent.com/FrostKiwi/Nuklear-wiki/main/worst-case.png). This png is so big, that the browser refuses to display it and just downloads it instead. That is a lot of GPU memory. More over, you may blow past your GPU texture size limit when working with non-western languages due to some defaults:
+
+Nuklear limits the texture atlas resolution to [1024px wide](https://github.com/Immediate-Mode-UI/Nuklear/alob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L2903) by default. So including the full CJK block, with a bigger font size and the default 3x horizontal oversampling will blow past your GPU memory limit with a 1024px X 24000px texture strip. [This PR seeks](https://github.com/Immediate-Mode-UI/Nuklear/pull/296) to remedy this by allowing you to pass on your GPU texture limit to Nuklear. In the mean time you may just change the line `*width = (total_glyph_count > 1000) ? 1024 : 512;` in your Nuklear.h to your GPU's max texture size. This stop baking long 1024px texture strips and give you lots of breathing room for big font configs.
+
+All performance numbers and comparisons are best-case only: no oversampling, on a modern workstation with compiler optimizations turned to the max. Namely -Ofast and LTO, on an AMD Ryzen 7 2700X turboing to 4.3 GHz during the font baking process. Just the baking process of the single-threaded stb_truetype is measured, excluding upload to GPU memory as well. An embedded use-case will show vastly worse numbers of course.
+
+Using the same font size 32 across all Unicode ranges for testing: Baking just the default range (ASCII + everything up to 00FF for German and other European languages) takes just ~3ms. Baking everything that might be needed for Japanese (Full CJK block, half and full width kana, misc symbols) takes ~600ms, which makes for a noticeable delay in program startup. You can select a smaller scope when baking your fonts. For instance with Japanese, you can define just the [Jōyō kanji](https://github.com/FrostKiwi/treasurechest/blob/main/README.md#j%C5%8Dy%C5%8D-kanji-unicodes-lists) and cut the time needed to bake the Japanese font to ~60ms. No user-input required? Then scrape your translated strings file or just straight up your full source code for every Unicode code points used during build time. Save it into a .txt file and include it in the font config. This will give you just the needed glyphs to draw your GUI.
+
 ## Working with multiple fonts
-Nuklear provides no abstraction higher than individually changing fonts in between defining GUI elements.
-### Need multiple languages? Use `nk_begin_titled()`, not `nk_begin()`
+Except for font color, nuklear provides no abstraction higher than individually changing fonts in between defining GUI elements. Need to change font size or font style? Then you need to call [nk_style_set_font(ctx, nk_font)](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear_style.c#L634) with your font *before* specifying the Nuklear element, that is supposed to have that font. All elements after calling that function will be defined with the new font. You may also warp that call into a macro for convenience. `#define FONT(name) nk_style_set_font(ctx, name)`
+The result when defining your GUI may then look something like this:
+```C
+FONT(latin);
+nk_layout_row_dynamic(ctx, 20, 1);
+nk_label(ctx, "Icons need to be huge...", NK_TEXT_LEFT);
+FONT(icons);
+if (nk_button_label(ctx, "")){
+[...]
+}
+FONT(japan);
+nk_label(ctx, "ひらがな", NK_TEXT_CENTERED);
+```
+This may become cumbersome if you need more complex UIs. In that case it's up to the user to create an abstraction level higher, than is provided by default. For instance you may wrap [`nk_label_colored()`](https://github.com/Immediate-Mode-UI/Nuklear/blob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L2903) in a macro or function, which takes the font as a parameter.
+
+Working with multiple languages? Use [`nk_begin_titled()`](https://github.com/Immediate-Mode-UI/Nuklear/alob/dfec9f0e43f826ef8c337e1fc0a5900f9aa84c37/src/nuklear.h#L2903), not `nk_begin()` when specifying window names. The reason is, that the window names are used as hash keys to address the window. Keep the window names ASCII only and use the title parameter to go wild with Unicode window titles.
+
 # Font sharpness
 stb_truetype causes blurriness to the text under certain circumstances. Thus Nuklear suffers from slightly blurry text in its default configuration if you are unlucky, especially when compared to the sharp and pixel perfect default ProggyClean.ttf. This is in small part because [character hinting is not used](https://github.com/nothings/stb/blob/c0c982601f40183e74d84a61237e968dca08380e/stb_truetype.h#L23), but the main cause is some (to me) unknown interaction of certain font sizes with stb_truetype's algorithm. Blurry text issues have been reported multiple times in both repos over the years. Luckily this can be fixed, without switching font handlers. Choosing the correct font size is the single biggest factor in how sharp your font is perceived, without resorting to heavy oversampling.
 
